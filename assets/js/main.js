@@ -56,14 +56,15 @@ function scrollActive() {
       sectionTop = current.offsetTop - 58,
       sectionId = current.getAttribute("id");
 
+    const navLink = document.querySelector(
+      ".nav__menu a[href*=" + sectionId + "]"
+    );
+    if (!navLink) return;
+
     if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-      document
-        .querySelector(".nav__menu a[href*=" + sectionId + "]")
-        .classList.add("active-link");
+      navLink.classList.add("active-link");
     } else {
-      document
-        .querySelector(".nav__menu a[href*=" + sectionId + "]")
-        .classList.remove("active-link");
+      navLink.classList.remove("active-link");
     }
   });
 }
@@ -85,40 +86,56 @@ window.addEventListener("resize", handleNavFooter);
 // initial check
 handleNavFooter();
 
+/*=============== FAQ ACCORDION ===============*/
+const faqItems = document.querySelectorAll(".faq__item");
+
+faqItems.forEach((item) => {
+  const trigger = item.querySelector(".faq__header");
+  if (!trigger) return;
+
+  trigger.addEventListener("click", () => {
+    const isOpen = item.classList.contains("faq__item--open");
+
+    faqItems.forEach((otherItem) => {
+      otherItem.classList.remove("faq__item--open");
+      const otherTrigger = otherItem.querySelector(".faq__header");
+      if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+    });
+
+    if (!isOpen) {
+      item.classList.add("faq__item--open");
+      trigger.setAttribute("aria-expanded", "true");
+    }
+  });
+});
+
 /*=============== LIGHT DARK THEME ===============*/
 const themeButton = document.getElementById("theme-button");
-const lightTheme = "light-theme";
+const darkTheme = "dark-theme";
 const iconTheme = "bx-sun";
 
-// Previously selected topic (if user selected)
-const selectedTheme = localStorage.getItem("selected-theme");
-const selectedIcon = localStorage.getItem("selected-icon");
+// Previously selected theme (default is white/light mode)
+const selectedTheme = localStorage.getItem("portfolio-theme");
+const selectedIcon = localStorage.getItem("portfolio-icon");
 
-// We obtain the current theme that the interface has by validating the light-theme class
 const getCurrentTheme = () =>
-  document.body.classList.contains(lightTheme) ? "dark" : "light";
+  document.body.classList.contains(darkTheme) ? "dark" : "light";
 const getCurrentIcon = () =>
-  themeButton.classList.contains(iconTheme) ? "bx bx-moon" : "bx bx-sun";
+  themeButton.classList.contains(iconTheme) ? "bx-sun" : "bx-moon";
 
-// We validate if the user previously chose a topic
-if (selectedTheme) {
-  // If the validation is fulfilled, we ask what the issue was to know if we activated or deactivated the light
-  document.body.classList[selectedTheme === "dark" ? "add" : "remove"](
-    lightTheme
-  );
-  themeButton.classList[selectedIcon === "bx bx-moon" ? "add" : "remove"](
-    iconTheme
-  );
+if (selectedTheme === "dark") {
+  document.body.classList.add(darkTheme);
+  if (selectedIcon === "bx-sun") {
+    themeButton.classList.add(iconTheme);
+  }
 }
 
-// Activate / deactivate the theme manually with the button
+// Activate / deactivate dark mode manually with the button
 themeButton.addEventListener("click", () => {
-  // Add or remove the light / icon theme
-  document.body.classList.toggle(lightTheme);
+  document.body.classList.toggle(darkTheme);
   themeButton.classList.toggle(iconTheme);
-  // We save the theme and the current icon that the user chose
-  localStorage.setItem("selected-theme", getCurrentTheme());
-  localStorage.setItem("selected-icon", getCurrentIcon());
+  localStorage.setItem("portfolio-theme", getCurrentTheme());
+  localStorage.setItem("portfolio-icon", getCurrentIcon());
 });
 
 /*=============== SCROLL REVEAL ANIMATION ===============*/
@@ -184,6 +201,13 @@ sr.reveal(`.testimonial__container`, {
   distance: "30px",
 });
 
+sr.reveal(`.faq__item`, {
+  delay: 100,
+  scale: 0.95,
+  origin: "bottom",
+  distance: "24px",
+});
+
 sr.reveal(`.contact__info, .contact__title-info`, {
   delay: 100,
   scale: 0.9,
@@ -217,17 +241,23 @@ function goPrev() {
   updateCoverflow();
 }
 
-nextBtn.addEventListener('click', goNext);
-prevBtn.addEventListener('click', goPrev);
+if (
+  typeof nextBtn !== "undefined" &&
+  typeof prevBtn !== "undefined" &&
+  typeof updateCoverflow === "function"
+) {
+  nextBtn.addEventListener("click", goNext);
+  prevBtn.addEventListener("click", goPrev);
 
-// Arrow key navigation
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') {
-    goNext();
-  } else if (e.key === 'ArrowLeft') {
-    goPrev();
-  }
-});
+  // Arrow key navigation
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") {
+      goNext();
+    } else if (e.key === "ArrowLeft") {
+      goPrev();
+    }
+  });
 
-// Initial update
-updateCoverflow();
+  // Initial update
+  updateCoverflow();
+}
