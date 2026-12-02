@@ -700,6 +700,10 @@ img {
   margin-top: auto;
 }
 
+.work__container--archive {
+  margin-top: 2rem;
+}
+
 /*=============== TESTIMONIAL ===============*/
 .testimonial__card {
   background-color: var(--container-color);
@@ -1458,6 +1462,38 @@ img {
   .work__container {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2rem;
+  }
+
+  .work__container--featured {
+    max-width: 1280px;
+    width: calc(100% - 2rem);
+    margin-left: auto;
+    margin-right: auto;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .work__container--featured .work__card {
+    padding: 0.9rem;
+  }
+
+  .work__container--featured .work__img {
+    height: 112px;
+    margin-bottom: 0.85rem;
+  }
+
+  .work__container--featured .work__title {
+    font-size: 0.9rem;
+  }
+
+  .work__container--featured .work__description {
+    font-size: 0.78rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .work__container--featured .work__button {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.78rem;
   }
 
   .work__card {
